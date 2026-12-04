@@ -11,7 +11,11 @@ NS = {
     'f': 'http://schemas.microsoft.com/appx/manifest/foundation/windows10',
     'uap': 'http://schemas.microsoft.com/appx/manifest/uap/windows10',
     'rescap': 'http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities',
+    'desktop2': 'http://schemas.microsoft.com/appx/manifest/desktop/windows10/2',
+    'com': 'http://schemas.microsoft.com/appx/manifest/com/windows10',
 }
+# חייב להיות זהה ל-THUMB_CLSID ב-src/main/win-integration.js (ללא סוגריים מסולסלים)
+THUMB_CLSID = '6B0C5A9E-3F1D-4E8B-9A7C-2D5E1F4A8B30'
 errors = []
 
 
@@ -42,6 +46,17 @@ check(app.get('Executable', '').endswith('EitanPDF.exe'), f'Executable = {app.ge
 
 types = [t.text for t in app.findall('.//uap:FileTypeAssociation/uap:SupportedFileTypes/uap:FileType', NS)]
 check('.pdf' in types, f'שיוך קבצים ל-.pdf (נמצא: {types})')
+
+# תמונה ממוזערת בסייר: ThumbnailHandler בשיוך ה-PDF + מחלקת COM תואמת + ה-DLL עצמו בחבילה
+handler = app.find('.//uap:FileTypeAssociation[@Name="pdf"]/desktop2:ThumbnailHandler', NS)
+check(handler is not None, 'desktop2:ThumbnailHandler בשיוך ה-pdf')
+check(handler is not None and handler.get('Clsid', '').upper() == THUMB_CLSID, f'ThumbnailHandler CLSID = {THUMB_CLSID}')
+cls = app.find('.//com:ComServer/com:SurrogateServer/com:Class', NS)
+check(cls is not None and cls.get('Id', '').upper() == THUMB_CLSID, 'com:Class עם אותו CLSID')
+dll = (cls.get('Path', '') if cls is not None else '').replace('\\', '/')
+check(dll in names, f'ה-DLL של התמונות הממוזערות קיים בחבילה: {dll}')
+check(dll and dll.rsplit('/', 1)[0] + '/pdfium.dll' in names, 'pdfium.dll לצד ה-DLL')
+
 check(root.find('f:Capabilities/rescap:Capability[@Name="runFullTrust"]', NS) is not None, 'runFullTrust')
 
 check('resources.pri' in names, 'resources.pri (נכסים בכמה גדלים)')

@@ -1,5 +1,9 @@
 <!-- שיוך קובצי PDF בחבילת Microsoft Store (MSIX). electron-builder משלב את הקטע הזה בתוך <Extensions> של המניפסט.
-     Windows מעביר לתוכנה את נתיב הקובץ בשורת הפקודה, כמו בגרסה הרגילה. -->
+     Windows מעביר לתוכנה את נתיב הקובץ בשורת הפקודה, כמו בגרסה הרגילה.
+     תמונה ממוזערת בסייר: בחבילה אי אפשר לרשום רכיב COM ב-HKCU, ולכן הוא מוצהר כאן — desktop2:ThumbnailHandler
+     בתוך שיוך ה-PDF, ו-com:SurrogateServer שמצביע על ה-DLL שנארז ב-extraResources (בחבילה: app\resources\native\thumbs).
+     ה-CLSID חייב להיות זהה ל-THUMB_CLSID ב-src/main/win-integration.js ול-native/thumbs/README.md.
+     מרחבי השמות desktop2 ו-com מוצהרים מקומית כי התבנית של electron-builder לא כוללת אותם. -->
         <uap:Extension Category="windows.fileTypeAssociation">
           <uap:FileTypeAssociation Name="pdf">
             <uap:DisplayName>מסמך PDF</uap:DisplayName>
@@ -8,5 +12,16 @@
             <uap:SupportedFileTypes>
               <uap:FileType ContentType="application/pdf">.pdf</uap:FileType>
             </uap:SupportedFileTypes>
+            <desktop2:ThumbnailHandler xmlns:desktop2="http://schemas.microsoft.com/appx/manifest/desktop/windows10/2"
+                                       Clsid="6B0C5A9E-3F1D-4E8B-9A7C-2D5E1F4A8B30" />
           </uap:FileTypeAssociation>
         </uap:Extension>
+        <com:Extension Category="windows.comServer" xmlns:com="http://schemas.microsoft.com/appx/manifest/com/windows10">
+          <com:ComServer>
+            <com:SurrogateServer DisplayName="PDF Ivrit Thumbnail Provider">
+              <com:Class Id="6B0C5A9E-3F1D-4E8B-9A7C-2D5E1F4A8B30"
+                         Path="app\resources\native\thumbs\PdfIvritThumbs.dll"
+                         ThreadingModel="STA" />
+            </com:SurrogateServer>
+          </com:ComServer>
+        </com:Extension>
