@@ -58,6 +58,7 @@ npm run dist:store      # חבילת ‎.appx לחנות Microsoft (רק על Wi
 `MSSTORE_IDENTITY_NAME`, `MSSTORE_PUBLISHER`, `MSSTORE_PUBLISHER_DISPLAY_NAME`.
 נכסי הלוגו (`build/appx/`) נוצרים מ-`build/logo-full.png` בעזרת `python3 build/make-appx-assets.py`.
 בגרסת החנות העדכונים מגיעים רק מהחנות, והשילוב בסייר (קליק ימני, ברירת מחדל) מנוהל על ידי Windows לפי המניפסט.
+התמונה הממוזערת בסייר מוצהרת במניפסט (`build/appx-file-associations.xml`: ‏`desktop2:ThumbnailHandler` ו-`com:SurrogateServer`), ו-`.github/scripts/verify-appx.py` בודק שהיא נכנסה לחבילה. Windows מציג אותה רק אם איתןPDF היא אפליקציית ברירת המחדל ל-PDF.
 
 מבנה:
 
